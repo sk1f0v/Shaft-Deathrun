@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Shaft.CC — Deathrun</title>
+<style>
+html,body{width:100%;height:100%;overflow:hidden;margin:0}
+body{background:#333;color:#940018;font:1.40625vw/1.18 "Times New Roman",serif}
+header,aside{position:absolute;background:#d6d6d6}
+header{top:1.389%;height:8.194%;left:.78125%;right:.78125%;display:flex;align-items:center;justify-content:center;font-size:2.344vw}
+aside{top:11.111%;bottom:1.389%;width:28.4375%;box-sizing:border-box;padding:0 1.40625vw}
+.rules{left:.78125%;display:flex;flex-direction:column;justify-content:space-between;padding-top:2.6vh;padding-bottom:2.85vh}
+aside>*{position:relative;z-index:2}
+header{z-index:2;background:transparent}
+body:before{content:"";position:absolute;left:.78125%;right:.78125%;top:1.389%;height:8.194%;background:#d6d6d6}
+h2{font-size:1.72vw;text-align:center;font-weight:400;margin:0}
+.news{right:.78125%;padding-top:.2vh}
+.news p{margin:5.8vh 0;text-align:left}
+.news u{color:#0000cf}
+.credit{margin-top:10vh;border-top:1px solid rgba(148,0,24,.26);padding-top:2.1vh;line-height:1.4}
+.credit em{display:block;font-size:.95em}
+.credit strong{font-style:normal}
+.art,.lights,#snow{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.lights{width:177.77778vh}
+.lights + .lights{left:auto;right:0}
+.ornament{position:absolute;left:40.55%;top:9.583%;width:7.36111vh;height:10.27778vh;transform:translate(-50%,-43.24324%);pointer-events:none}
+.art{top:11.111%;left:29.3%;width:41.4%;height:87.5%}
+#snow i{position:absolute;top:0;animation:fall linear infinite;will-change:transform}
+#snow i:before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:white;animation:drift var(--sway) ease-in-out var(--phase) infinite alternate;will-change:transform}
+@keyframes fall{from{transform:translate3d(0,-100%,0)}to{transform:translate3d(0,100vh,0)}}
+@keyframes drift{from{transform:translate3d(-.5vw,0,0)}to{transform:translate3d(1.5vw,0,0)}}
+@media(min-aspect-ratio:17/9){body{font-size:2.4vh}header{font-size:4vh}h2{font-size:3vh}}
+</style>
+</head>
+<body>
+<header>Добро пожаловать!</header>
+<aside class="rules">
+<h2>Краткие правила</h2>
+<span>Относись с уважением к игрокам</span>
+<span>Багоюз запрещён</span>
+<span>Фонящий микрофон — гаг</span>
+<span>Писклявый голос — гаг</span>
+<span>Флуд в чат/микрофон — мут/гаг</span>
+<u>Подробнее с правилами можно<br>ознакомиться на Shaft.CC</u>
+<h2>Клавиши</h2>
+<span>F2 — магазин</span>
+<span>F4 — кейсы</span>
+</aside>
+<aside class="news">
+<b>Последний пост из <u>#шорткома</u></b>
+<p>Обновили контент на серверах Deathrun и Murder. Если заметите проблему, напишите в канал #баги. Доброй ночи!</p>
+<em>Опубликовано 05.12.2021 в 20:45:26</em>
+<footer class="credit">Неофициальная версия Shaft.CC
+<em>Сервер воссоздал <strong>Marozu4ka</strong></em></footer>
+</aside>
+<!-- Keep the supplied illustration and its artist's signature at their original aspect ratio. -->
+<svg class="art" viewBox="376 106 530 630" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+<clipPath id="portrait">
+<path d="M425 224H528V143H685L702 197L698 218L759 283L810 222L839 211L851 209L848 233L798 283L790 310L782 320L801 391L786 482H747L797 621L781 690L749 732H469V575H558L590 535L559 490L518 483L510 406L537 319L493 283H425Z"/>
+</clipPath>
+</defs>
+<image x="0" y="0" width="1282" height="747" clip-path="url(#portrait)" xlink:href="shaft-winter.png"/>
+</svg>
+<!-- Continuous strands in the reference image coordinates. Keep bulbs round on wide screens. -->
+<svg class="lights" viewBox="-4 26 1280 720" preserveAspectRatio="xMinYMid meet" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+  <radialGradient id="halo">
+    <stop stop-color="#f3ffff" stop-opacity=".95"/>
+    <stop offset=".45" stop-color="#f3ffff" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#f3ffff" stop-opacity="0"/>
+  </radialGradient>
+  <g id="bulb">
+    <circle cx="0" cy="16" r="23" fill="url(#halo)"/>
+    <path d="M0 0V9" stroke="currentColor" stroke-width="3"/>
+    <rect x="-10" y="6" width="20" height="23" rx="10" fill="currentColor"/>
+    <path d="M-3 10L0 13L3 10" fill="none" stroke="#7c969d" stroke-opacity=".35" stroke-width="1.5"/>
+    <ellipse cx="-4" cy="20" rx="3" ry="5" fill="white" opacity=".8"/>
+  </g>
+</defs>
+<g fill="none" stroke="#e6f9fa" stroke-width="2.8" stroke-opacity=".63">
+  <path d="M194 4C216 104 163 194 69 254C-8 304 -28 421 55 492C116 543 224 537 245 674Q253 731 286 766"/>
+</g>
+<g color="#efffff">
+  <use xlink:href="#bulb" transform="translate(198.9 52.6) rotate(-89)"/>
+  <use xlink:href="#bulb" transform="translate(190.9 104.9) rotate(100)"/>
+  <use xlink:href="#bulb" transform="translate(180.0 133.9) rotate(-89)"/>
+  <use xlink:href="#bulb" transform="translate(132.3 202.6) rotate(125)" color="#f4fff4"/>
+  <use xlink:href="#bulb" transform="translate(155.5 175.1) rotate(-45)" color="#fff5f3"/>
+  <use xlink:href="#bulb" transform="translate(67.2 255.2) rotate(119)" color="#fffde9"/>
+  <use xlink:href="#bulb" transform="translate(68.8 254.1) rotate(-65)"/>
+  <use xlink:href="#bulb" transform="translate(25.5 297.8) rotate(135)"/>
+  <use xlink:href="#bulb" transform="translate(14.5 318.0) rotate(-65)"/>
+  <use xlink:href="#bulb" transform="translate(5.5 413.8) rotate(-120)" color="#fffde2"/>
+  <use xlink:href="#bulb" transform="translate(29.7 465.0) rotate(46)" color="#fff0ff"/>
+  <use xlink:href="#bulb" transform="translate(54.9 492.0) rotate(-158)" color="#fff9ef"/>
+  <use xlink:href="#bulb" transform="translate(112.9 525.2) rotate(17)"/>
+  <use xlink:href="#bulb" transform="translate(183.3 562.9) rotate(-136)" color="#effffb"/>
+  <use xlink:href="#bulb" transform="translate(208.7 586.8) rotate(49)" color="#fff4f7"/>
+  <use xlink:href="#bulb" transform="translate(237.0 639.3) rotate(-110)"/>
+  <use xlink:href="#bulb" transform="translate(241.9 657.6) rotate(80)" color="#fcf3ff"/>
+  <use xlink:href="#bulb" transform="translate(252.4 707.5) rotate(30)"/>
+  <use xlink:href="#bulb" transform="translate(254.7 714.1) rotate(-124)" color="#fffff5"/>
+  <use xlink:href="#bulb" transform="translate(265 740) rotate(-125)" color="#f6e9ff"/>
+</g>
+</svg>
+<svg class="lights" viewBox="1 26 1280 720" preserveAspectRatio="xMaxYMid meet" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g fill="none" stroke="#e6f9fa" stroke-width="2.7" stroke-opacity=".63">
+  <path d="M1005 4C998 132 1072 81 1124 26L1152 0"/>
+  <path d="M1312 439C1198 503 1285 642 1181 704Q1130 735 1027 753"/>
+</g>
+<g color="#efffff">
+  <use xlink:href="#bulb" transform="translate(1004.8 31.0) rotate(61) scale(.88)"/>
+  <use xlink:href="#bulb" transform="translate(1017.0 74.6) rotate(49) scale(.86)" color="#fff4f2"/>
+  <use xlink:href="#bulb" transform="translate(1040.1 83.9) rotate(176) scale(.84)"/>
+  <use xlink:href="#bulb" transform="translate(1068.8 73.0) rotate(-40) scale(.87)" color="#fff1ff"/>
+  <use xlink:href="#bulb" transform="translate(1105.8 44.1) rotate(105) scale(.86)" color="#edffe8"/>
+  <use xlink:href="#bulb" transform="translate(1274.6 470.2) rotate(131) scale(.9)"/>
+  <use xlink:href="#bulb" transform="translate(1252.8 513.7) rotate(105) scale(.88)" color="#fff1f1"/>
+  <use xlink:href="#bulb" transform="translate(1244.9 553.9) rotate(-90) scale(.91)"/>
+  <use xlink:href="#bulb" transform="translate(1241.8 580.7) rotate(80) scale(.88)"/>
+  <use xlink:href="#bulb" transform="translate(1235.1 625.2) rotate(-82) scale(.9)" color="#fffbef"/>
+  <use xlink:href="#bulb" transform="translate(1215.8 672.0) rotate(127) scale(.88)" color="#f1fff4"/>
+  <use xlink:href="#bulb" transform="translate(1180.7 704.2) rotate(-33) scale(.91)" color="#f6e9ff"/>
+  <use xlink:href="#bulb" transform="translate(1139.2 724.0) rotate(147) scale(.86)"/>
+  <use xlink:href="#bulb" transform="translate(1117.5 731.6) rotate(-76) scale(.88)" color="#fff2f7"/>
+  <use xlink:href="#bulb" transform="translate(1068.3 744.8) rotate(165) scale(.9)" color="#ffefff"/>
+</g>
+</svg>
+<svg class="ornament" viewBox="493 63 53 74" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs><clipPath id="ribbon"><path d="M497 63H516L521 71L525 74L534 74L543 77V136H497Z"/></clipPath></defs>
+<image width="1282" height="747" clip-path="url(#ribbon)" xlink:href="shaft-winter.png"/>
+</svg>
+<div id="snow"></div>
+<script>
+(function(){
+ var snow=document.getElementById('snow');
+ for(var n=0;n<32;n++){
+   var flake=document.createElement('i'),size=.6+Math.random()*1.55,duration=13+Math.random()*11;
+   flake.style.cssText='width:'+size+'vw;height:'+size+'vw;left:'+((n+Math.random())*100/32)+'%;opacity:'+(0.19+Math.random()*.51)+';animation-duration:'+duration+'s;animation-delay:-'+Math.random()*duration+'s';
+   flake.style.setProperty('--sway',(5+Math.random()*5)+'s');
+   flake.style.setProperty('--phase',(-Math.random()*20)+'s');
+   snow.appendChild(flake);
+ }
+})();
+</script>
+</body></html>

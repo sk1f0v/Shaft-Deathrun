@@ -1,0 +1,182 @@
+[
+  {
+    "map": "deathrun_undertale_v1",
+    "id": "2554554875",
+    "sha256": "6e800bdd1d5487a34421fb62bee4aa53e801a106bcac7249c14dcb44c3c6348b",
+    "files": 2
+  },
+  {
+    "map": "deathrun_texture_extreme_v3",
+    "id": "2554554669",
+    "sha256": "13d6020c6f529dbdb6e8d8f8d7550feda6128b669bbfa64d20cf8a527516f0b4",
+    "files": 2
+  },
+  {
+    "map": "deathrun_synchronicity_x11",
+    "id": "2554554547",
+    "sha256": "5b67fac8550b231211e6bd86043a05c275fce69c14615c2c906d3e1721041683",
+    "files": 2
+  },
+  {
+    "map": "deathrun_stone_extended_v1",
+    "id": "2554554379",
+    "sha256": "880170ccf46c8ef3404d5b36865bbdaa9f3ac37c9132cba6e8a67fc3bad917d1",
+    "files": 2
+  },
+  {
+    "map": "deathrun_steam_works_2",
+    "id": "2554554290",
+    "sha256": "51452d4f9131a5d389c4156a121d84527ce4caf13a4eec3b049922e55bdc2526",
+    "files": 2
+  },
+  {
+    "map": "deathrun_spongebob_finalfix3",
+    "id": "2554554121",
+    "sha256": "62507134104af98d671ba885f351d6483120ccea9f1cfc477292b56d4cfdcda5",
+    "files": 2
+  },
+  {
+    "map": "deathrun_southpark_r_fix",
+    "id": "2554553944",
+    "sha256": "bc0b61a6b5df686e6eb7b8d635cc93b4d609f2fe61ab74971769eebd1ccdb654",
+    "files": 2
+  },
+  {
+    "map": "deathrun_sonic_fixed3",
+    "id": "2554553652",
+    "sha256": "e305a8f2e296551a109e1b32bf6e072ca0e99d69151ca74cfd50ea02445d6a29",
+    "files": 2
+  },
+  {
+    "map": "deathrun_solar_v3_1",
+    "id": "2554553425",
+    "sha256": "69607e3505afa93e1103dd522268d15697ea98869b8f6e0f0af2dcc0751dbbf1",
+    "files": 2
+  },
+  {
+    "map": "deathrun_snowstone",
+    "id": "2554553105",
+    "sha256": "75784903fdf1168ae8ec015bd853cfaf33fd77caa6c51054490294eb45c61300",
+    "files": 2
+  },
+  {
+    "map": "deathrun_snowdream",
+    "id": "2554552873",
+    "sha256": "a771ea0700813187cd8fc80687cee684df273a0b5e99aa44c9239ccaa0503256",
+    "files": 2
+  },
+  {
+    "map": "deathrun_re_zerochance_v1",
+    "id": "2554552595",
+    "sha256": "5196ba4562d517439a75176b287f8d45428c7d3bb406ee3f8854a0fce17294dc",
+    "files": 2
+  },
+  {
+    "map": "deathrun_prisonbreak_v2",
+    "id": "2554552493",
+    "sha256": "d731371de8a2e6db3723328a1a7827ae8573cec10a139f9bc857b5aa54b823b0",
+    "files": 2
+  },
+  {
+    "map": "deathrun_pool_final1",
+    "id": "2554552319",
+    "sha256": "552c65eb120944e790f44a540032bc5aa35e66b76f0c17c16a6cbe5578bdd56a",
+    "files": 2
+  },
+  {
+    "map": "deathrun_poker_final6",
+    "id": "2554552120",
+    "sha256": "ac8c2262af42cbb558303e1e9abd7de0ed4ff2c2f5250a24c15bfcd484ab9aad",
+    "files": 2
+  },
+  {
+    "map": "dr_minecraft_v1",
+    "id": "2554551974",
+    "sha256": "1391d8a36b0561b5b57f9b5d35fa342d7d7ee5e9124356a33cd5f168d0b9febd",
+    "files": 2
+  },
+  {
+    "map": "deathrun_helix_d8",
+    "id": "2554551455",
+    "sha256": "3929cd63161da1e5b876ffabf80aae4fc126ac02f3308f7a1cfe1640b272a693",
+    "files": 2
+  },
+  {
+    "map": "deathrun_goldfever_1",
+    "id": "2554551140",
+    "sha256": "787cb2bb98769def8f3ad28c0c2b2dd16c4745ecbd544cf1eda2e73e43dfff3d",
+    "files": 2
+  },
+  {
+    "map": "deathrun_drop_v3",
+    "id": "2554551023",
+    "sha256": "41750d43e97752472e3fd061442c1d3c0b68ec431ff16b6a46c9ecbf9685b789",
+    "files": 2
+  },
+  {
+    "map": "deathrun_docks_v1",
+    "id": "2554550932",
+    "sha256": "3d78f23709ac4306f5bd740adda1d2580ca2fcff7099aa7d6c0d5a34c7e9b8c4",
+    "files": 2
+  },
+  {
+    "map": "deathrun_deluxe_v7_1",
+    "id": "2554550769",
+    "sha256": "44c698647a355d028ea8e2ed0b38368e5dfb8947535538f5a13fe3ef6dfe8b5b",
+    "files": 2
+  },
+  {
+    "map": "dr_dekt_v2_fix",
+    "id": "2554550621",
+    "sha256": "8e189aa5592b0325b06c7d3d98046ee7418b5d69ece54e9e97a8979c97fce231",
+    "files": 2
+  },
+  {
+    "map": "deathrun_crash_medievil_1",
+    "id": "2554534108",
+    "sha256": "d2c1262940163f67f15a6e348539472014be18bb3cc3a6ec79f8c80007d88a1f",
+    "files": 2
+  },
+  {
+    "map": "deathrun_challenging_v1",
+    "id": "2554531820",
+    "sha256": "56d34c61a9b98b75dd85dd8811b90a4324120f2e340015d72b3684f704ac07f6",
+    "files": 2
+  },
+  {
+    "map": "deathrun_aztecan_v5_evening",
+    "id": "2554529642",
+    "sha256": "45fcb65d47e08c0b1553fbaeadbb1288d5c42d0b80258fd3dfe7db8276356c7b",
+    "files": 2
+  },
+  {
+    "map": "deathrun_akai_5up3r_f1n4l",
+    "id": "2554526501",
+    "sha256": "48d875210733fe757b9bc47a92c95e7d8c64ce0564d18ece05ee9b72bbd3768a",
+    "files": 2
+  },
+  {
+    "map": "deathrun_no_stone_retextured",
+    "id": "2554395347",
+    "sha256": "0f78d87d20a83a16d67871511fd05e33c5299435f6c755f983dda77cb175ec2a",
+    "files": 2
+  },
+  {
+    "map": "deathrun_cb_egypt_v1",
+    "id": "2172896322",
+    "sha256": "86587b49b7d7d9215da5758e05611fb88a66550544bfa65c1efe1ba4086fbaa7",
+    "files": 1
+  },
+  {
+    "map": "deathrun_diggerworld_b2",
+    "id": "2986138434",
+    "sha256": "eb53e1f124d475944064d8604c341cf046e789d6e58d12e45ff644848cf03cad",
+    "files": 1
+  },
+  {
+    "map": "deathrun_holyshit_gmoddn",
+    "id": "2543168469",
+    "sha256": "c1be58c2eb31771819a51a52475f7397301c1520f6e944cbdcc3649eb3ed95c8",
+    "files": 1
+  }
+]

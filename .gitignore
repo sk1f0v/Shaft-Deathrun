@@ -1,0 +1,14 @@
+/server/
+/css/
+/assets/
+/steamcmd/
+/content/
+/workshopcmd/
+/snapshots/
+__pycache__/
+*.db*
+*.log
+*.env
+*.zip
+/installed.csv
+/start-map.txt
