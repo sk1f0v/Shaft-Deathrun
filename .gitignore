@@ -12,3 +12,4 @@ __pycache__/
 *.zip
 /installed.csv
 /start-map.txt
+/steamcmd_linux.tar.gz

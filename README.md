@@ -4,7 +4,7 @@
 
 **Реконструкция Marozu4ka для Garry’s Mod**
 
-Windows x64 · 30 карт · 16 игроков · PointShop и TT-Shop · ULX
+Windows x64 и Linux x86-64 · 30 карт · до 32 игроков · PointShop и TT-Shop · ULX
 
 [Архив Shaft.CC](https://totor13x.com/archives/shaftcc/) · [Оригинальный Deathrun от Arizard](https://github.com/Arizard/deathrun) · [Shaft Murder](https://github.com/totor13x/shaft-cc-gmod-murder) · [Карты в Workshop](MAPS.md)
 
@@ -25,10 +25,12 @@ Windows x64 · 30 карт · 16 игроков · PointShop и TT-Shop · ULX
 | [1. Установка](#install) | [5. Права и одиночный раунд](#owner) | [9. Команды ULX](#commands) |
 | [2. На своём ПК](#local) | [6. Управление и рекорды](#play) | [10. Обновление и перенос](#backup) |
 | [3. Radmin VPN и Hamachi](#vpn) | [7. Бумбокс и загрузка треков](#music) | [11. Решение проблем](#help) |
-| [4. Выделенный сервер](#dedicated) | [8. Настройки сервера](#config) | [12. Источники и публикация](#sources) |
+| [4. Windows](#dedicated) · [4.1. Linux](#linux) | [8. Настройки сервера](#config) | [12. Источники и публикация](#sources) |
 
 <a id="install"></a>
-## 1. Установка
+## 1. Установка на Windows
+
+Для VPS на Debian или Ubuntu перейдите к [установке на Linux](#linux).
 
 > [!TIP]
 > Если вас пригласили друзья, пропустите установку. Вам нужны Garry’s Mod в Steam и адрес хоста. Для игры через VPN сначала подключитесь к [одной сети](#vpn). Карты и аддоны загружаются при подключении.
@@ -74,6 +76,55 @@ srcds.exe -console -game garrysmod -port 27016 -maxplayers 16 -condebug -nocrash
 ```
 
 Игроки подключаются командой `connect IP_СЕРВЕРА:27016`. Для этого запуска не нужны локальные скрипты `Start-Deathrun.cmd` и `Start-VPN.cmd`. Подробности у Facepunch в [инструкции по SRCDS](https://wiki.facepunch.com/gmod/Downloading_a_Dedicated_Server) и [руководстве по GSLT](https://wiki.facepunch.com/gmod/Steam_Game_Server_Accounts).
+
+<a id="linux"></a>
+## 4.1. Linux · Debian и Ubuntu
+
+Установку и запуск проверили на **Debian 12 x86-64** с systemd. Скрипты также рассчитаны на Ubuntu 22.04/24.04 x86-64, но на Ubuntu их пока не проверяли. Планируйте от 25 ГБ свободного места плюс место под резервные копии. Запускайте команды от обычного пользователя с правом `sudo`. Игра и SteamCMD работают без прав root.
+
+### Установка и первый запуск
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git
+cd ~
+git clone https://github.com/sk1f0v/Shaft-Deathrun.git
+cd Shaft-Deathrun
+bash install.sh
+bash start.sh
+```
+
+Если скачали ZIP, распакуйте его и начните с `bash install.sh` в папке с README. Выберите путь без пробелов и кириллицы. Скрипт ставит зависимости через APT, скачивает Linux-версию SteamCMD, серверы Garry’s Mod и CS:S, 30 карт и семь пакетов Workshop. При первом запуске SteamCMD иногда сообщает о `Missing configuration`. Скрипт автоматически повторяет запрос. После обрыва снова запустите `bash install.sh`. Для проверки файлов серверов Valve есть `bash install.sh --validate`.
+
+По умолчанию Windows-сервер рассчитан на 16 игроков. Linux-сервер запускается на **32 слота** и **UDP 27016** в режиме локальной сети. Для разового запуска с другими параметрами используйте `PORT=27017 MAXPLAYERS=16 bash start.sh`. Стартовая карта задаётся в `start-map.txt`. После загрузки карты выполните [команду владельца](#owner) в консоли SRCDS. Для остановки введите `quit`.
+
+### Подключение из интернета
+
+1. Остановите сервер. В `server/garrysmod/cfg/shaft.cfg` задайте `sv_lan 0` и нужный `hostname`. Откройте игровой UDP-порт у провайдера и в брандмауэре.
+2. Создайте [токен GSLT](https://steamcommunity.com/dev/managegameservers) для App ID **4000**. Добавьте строку `sv_setsteamaccount "ВАШ_ТОКЕН"` в локальный `server/garrysmod/cfg/autoexec.cfg`. Храните конфигурацию и резервные копии в закрытом доступе.
+3. Для фирменной заставки разместите `frontend/static/loading.html` и `shaft-winter.png` рядом на своём веб-сервере и укажите полный URL страницы в `sv_loadingurl`. Без сайта оставьте пустое значение. Бумбокс передаёт музыку через игру.
+4. Запустите сервер. Игроки вводят в консоли Garry’s Mod `connect IP_СЕРВЕРА:27016`.
+
+### Автозапуск и обновления
+
+После первого ручного запуска остановите SRCDS и выполните `bash install.sh --offline --service`. Скрипт повторно проверит установку из локальных файлов, создаст службу `shaft-deathrun` и сразу включит её. После сбоя systemd перезапустит процесс. Для ручного запуска сначала остановите службу.
+
+| Задача | Команда |
+|---|---|
+| Проверить состояние | `systemctl status shaft-deathrun` |
+| Посмотреть журнал | `journalctl -u shaft-deathrun -f` |
+| Остановить | `sudo systemctl stop shaft-deathrun` |
+| Запустить | `sudo systemctl start shaft-deathrun` |
+| Отключить автозапуск и остановить | `sudo systemctl disable --now shaft-deathrun` |
+
+Для обновления клона Git выполните команды из каталога сборки. Если служба не установлена, достаточно остановить сервер через `quit`, выполнить `bash update.sh` и снова запустить `bash start.sh`.
+
+```bash
+sudo systemctl stop shaft-deathrun
+bash update.sh && sudo systemctl start shaft-deathrun
+```
+
+При наличии `sv.db` перед обновлением создаётся снимок в `snapshots/`. При запуске сервер также делает снимок, если за сегодня его ещё нет. Следите за свободным местом. При установке из ZIP распакуйте новую версию поверх исходников и повторите `bash install.sh`.
 
 <a id="owner"></a>
 ## 5. Права SuperAdmin и одиночный раунд

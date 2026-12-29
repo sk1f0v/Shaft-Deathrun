@@ -3,7 +3,7 @@ import argparse, csv, hashlib, json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from setup import install
 import lzma, struct
-from bootstrap import app, workshop
+from bootstrap import app, workshop, launcher, linux
 from assets import restore, plan, packages, missing
 
 root = Path(__file__).resolve().parent
@@ -64,7 +64,7 @@ def provision(offline=False,local_assets=False,validate=False):
         app('server',4020,validate)
         print('[2/4] Counter-Strike Source',flush=True)
         app('css',232330,validate)
-    if not (root/'server/srcds.exe').is_file(): raise SystemExit('Missing installed SRCDS')
+    if not (root/'server'/launcher).is_file(): raise SystemExit('Missing installed SRCDS')
     mount_css()
     need=check_maps(rows)
     if not offline:
@@ -93,7 +93,11 @@ def deploy(rows,assets=None,offline=False):
     for src in bundle.rglob('*'):
         if not src.is_file(): continue
         rel=src.relative_to(bundle)
-        copy(src,game/rel,rel.parts[0] in ('cfg','data'))
+        if linux and rel==Path('cfg/shaft.cfg') and not (game/rel).exists():
+            cfg=src.read_text('utf8').replace('asset://garrysmod/html/shaft_deathrun/loading.html','')
+            (game/rel).write_text(cfg,'utf8')
+        else:
+            copy(src,game/rel,rel.parts[0] in ('cfg','data'))
     if assets:
         for d in folders:
             src=assets/d
