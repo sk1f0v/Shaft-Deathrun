@@ -28,28 +28,9 @@ local function elapsed(p)
     return p:GetNWBool("bb_hold") and p:GetNWFloat("bb_at",0) or math.max(0,CurTime()-p:GetNWFloat("bb_start",0))
 end
 if CLIENT then
-    local function drawRadio(w,center,ang,width)
-        if not IsValid(w.radio) then
-            local m=ClientsideModel(model,RENDERGROUP_OTHER)
-            if not IsValid(m) then return end
-            m:SetNoDraw(true)
-            local lo,hi=m:GetRenderBounds()
-            local scale=width/math.max(hi.y-lo.y,1)
-            m:SetModelScale(scale,0)
-            m.offset=(lo+hi)*0.5*scale
-            m.depth=(hi.x-lo.x)*0.5*scale
-            w.radio=m
-        end
-        local m=w.radio
-        local off=Vector(m.offset.x,m.offset.y,m.offset.z)
-        off:Rotate(ang)
-        m:SetPos(center-off) m:SetAngles(ang)
-        m:SetupBones() m:DrawModel()
-        return m.depth
-    end
     function swep:OnRemove()
         if IsValid(self.box) then self.box:Remove() end
-        if IsValid(self.radio) then self.radio:Remove() end
+
     end
     function swep:PreDrawViewModel() render.SetBlend(0) end
     function swep:PostDrawViewModel(vm,owner)
@@ -106,11 +87,22 @@ if CLIENT then
     function swep:DrawWorldModel()
         local p=self:GetOwner()
         if not IsValid(p) then self:DrawModel() return end
+        if ShaftFirstPersonTarget(p) then return end
         local bone=p:LookupBone("ValveBiped.Bip01_R_Hand")
-        if not bone then return end
-        local pos=p:GetBonePosition(bone)
-        drawRadio(self,pos,Angle(0,p:EyeAngles().y,0),17)
+        local hand=bone and p:GetBoneMatrix(bone)
+        if not hand then return end
+        local ang=hand:GetAngles()
+        ang:RotateAroundAxis(ang:Up(),-90)
+        ang:RotateAroundAxis(ang:Forward(),180)
+        local pos=hand:GetTranslation()-ang:Forward()*5+ang:Right()*7
+        self:SetRenderOrigin(pos)
+        self:SetRenderAngles(ang)
+        self:SetupBones()
+        self:DrawModel()
+        self:SetRenderOrigin()
+        self:SetRenderAngles()
     end
+    swep.DrawWorldModelTranslucent=swep.DrawWorldModel
 end
 weapons.Register(swep,class)
 if SERVER then

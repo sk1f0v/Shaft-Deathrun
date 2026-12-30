@@ -30,12 +30,14 @@ if SERVER then
     include("shaft_local/blades.lua")
     include("shaft_local/gear.lua")
     include("shaft_local/boombox.lua")
+    resource.AddSingleFile("materials/effects/rocketrailsmoke.vmt")
     for _,font in ipairs(file.Find("resource/fonts/*-shaftim.ttf","GAME")) do resource.AddFile("resource/fonts/"..font) end
     local models=include("shaft_local/catalog.lua")
     local maps=include("shaft_local/maps.lua")
     local allowed={}
     for _,path in ipairs(models) do allowed[path]=true end
     local function selected(p)
+        if not p:IsFullyAuthenticated() then return end
         local path=p:GetPData("shaft_model","")
         if allowed[path] and util.IsValidModel(path) then return path end
     end
@@ -61,9 +63,10 @@ if SERVER then
         end
     end
     hook.Add("PlayerSpawn","ShaftRestore",function(p) timer.Simple(0,function() apply(p) end) end)
+    hook.Add("ShaftProfileReady","ShaftWearAuth",apply)
     util.AddNetworkString("ShaftWear")
     net.Receive("ShaftWear",function(bits,p)
-        if bits>600 or (p.ShaftNext or 0)>CurTime() then return end
+        if not p:IsFullyAuthenticated() or bits>600 or (p.ShaftNext or 0)>CurTime() then return end
         p.ShaftNext=CurTime()+0.4
         local id=net.ReadUInt(16)
         if id~=0 and (not models[id] or not util.IsValidModel(models[id])) then return end

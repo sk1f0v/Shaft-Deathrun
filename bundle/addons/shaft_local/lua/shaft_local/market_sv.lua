@@ -284,18 +284,33 @@ end
 M.activeTrades=M.activeTrades or {}
 local trades=M.activeTrades
 local function other(t,u) return t.a==u and t.b or t.a end
-local function stop(t) trades[t.a]=nil trades[t.b]=nil end
+local logTrades=CreateConVar("shaft_trade_log","0",FCVAR_NONE,"Log trade stages without player data")
+local function traceTrade(t,stage)
+    if logTrades:GetBool() then print("[ShaftTrade] #"..tostring(t and t.id or "-").." "..stage) end
+end
+local function stop(t)
+    traceTrade(t,"closed")
+    if trades[t.a]==t then trades[t.a]=nil end
+    if trades[t.b]==t then trades[t.b]=nil end
+end
 local serial=M.tradeSerial or 0
 for _,trade in pairs(trades) do serial=math.max(serial,trade.id) end
 local function editTrade(uid,d)
     if d.op=="invite" then
         local v=tostring(d.who)
+        for _,id in ipairs({uid,v}) do
+            local old=trades[id]
+            if old and old.expires<=os.time() then stop(old) end
+        end
+        if not online(v) then traceTrade(nil,"offline")
+        elseif trades[v] or trades[uid] then traceTrade(trades[v] or trades[uid],"busy") end
         check(uid~=v and online(v) and not trades[v] and not trades[uid],"Игрок занят или вышел")
         serial=serial+1
         M.tradeSerial=serial
-        local t={a=uid,b=v,rev=1,id=serial,expires=os.time()+180,chat={}}
+        local t={a=uid,b=v,rev=1,id=serial,expires=os.time()+10,chat={}}
         t[uid]={items={},points=0} t[v]={items={},points=0}
         trades[uid]=t trades[v]=t
+        traceTrade(t,"invite")
         return
     end
     local t=trades[uid]
@@ -305,7 +320,7 @@ local function editTrade(uid,d)
         stop(t)
         return nil,partner,online(uid):Nick().." отменил обмен"
     end
-    if d.op=="accept" then check(uid==t.b and not t.active,"Нет приглашения") t.active=true return end
+    if d.op=="accept" then check(uid==t.b and not t.active,"Нет приглашения") check(online(t.a),"Игрок вышел") t.active=true t.expires=os.time()+180 traceTrade(t,"accepted") return end
     check(t.active and online(other(t,uid)),"Нет активного обмена")
     if d.op=="say" then
         check(isstring(d.text) and #d.text<=300,"Длинное сообщение")
@@ -505,7 +520,17 @@ local function push(p,msg,prize,spin,failed,duration)
     local s=state(p:SteamID64())
     s.msg=msg s.failed=failed s.duration=duration s.prize=prize s.spin=spin
     local blob=util.Compress(util.TableToJSON(s))
-    if #blob>60000 then return end
+    if not blob or #blob>60000 then
+        local t=trades[p:SteamID64()]
+        if t then
+            traceTrade(t,"oversize state")
+            stop(t)
+            local peer=online(other(t,p:SteamID64()))
+            if IsValid(peer) then push(peer,"Обмен отменён") end
+        end
+        ShaftNotify(p,"Не удалось загрузить инвентарь. Превышен размер пакета.",1,5)
+        return
+    end
     net.Start("ShaftMarketState") net.WriteUInt(#blob,16) net.WriteData(blob,#blob) net.Send(p)
 end
 hook.Add("PlayerDisconnected","ShaftTradeLeave",function(p)
@@ -657,6 +682,13 @@ local function processRequest(p,d)
         else message,peer,peerMsg=editTrade(u,d) end
     end)
     if not ok then
+        local current=trades[u]
+        if current and current.id==d.id and current.active and d.op=="ready" and current[other(current,u)].ready and not current[u].ready and current.rev==d.rev then
+            traceTrade(current,"commit failed")
+            stop(current)
+            local partner=online(other(current,u))
+            if IsValid(partner) then push(partner,"Обмен отменён") end
+        end
         local reason=tostring(err)
         if reason:find("%.lua:%d+:") or reason=="Ошибка базы" or reason=="Ошибка записи" or reason=="Неверная таблица выпадений" then
             ErrorNoHalt("[Shaft] "..reason.."\n")
@@ -712,24 +744,50 @@ net.Receive("ShaftMarketRequest",function(bits,p)
     end
 end)
 util.AddNetworkString("ShaftNewYearGift")
-local function presents()
-    local month=os.date("*t").month
-    if season:GetInt()==0 or (season:GetInt()==1 and month~=12 and month~=1) then return end
-    for _,p in ipairs(player.GetHumans()) do
-        if p:IsFullyAuthenticated() and p.ShaftProfile then
-            local ok,name=pcall(atomic,function() return gift(p:SteamID64(),os.time()) end)
-            if ok and name then
+local function scheduleGift(p)
+    if not IsValid(p) or p:IsBot() or not p.ShaftProfile or not p:IsFullyAuthenticated() then return end
+    local uid=p:SteamID64()
+    local name="ShaftNewYear_"..uid
+    local now=os.time()
+    local month=os.date("*t",now).month
+    local mode=season:GetInt()
+    timer.Remove(name)
+    if mode==0 then return end
+    local delay
+    if mode==1 and month~=12 and month~=1 then
+        delay=os.time({year=os.date("*t",now).year,month=12,day=1,hour=0})-now
+    else
+        local last=tonumber(sql.QueryValue("SELECT stamp FROM shaft_gifts WHERE uid="..q(uid))) or 0
+        delay=last+3600-now
+        if delay<=0 then
+            local ok,item=pcall(atomic,function() return gift(uid,now) end)
+            delay=ok and item and 3600 or 60
+            if ok and item then
                 net.Start("ShaftNewYearGift")
                 net.WriteString(p:Nick())
-                net.WriteString(name)
+                net.WriteString(item)
                 net.WriteBool(p:GetPData("woman","false")=="true")
                 net.Broadcast()
                 push(p)
-            elseif not ok then ErrorNoHalt("[ShaftGift] "..tostring(name)) end
+            elseif not ok then ErrorNoHalt("[ShaftGift] "..tostring(item)) end
         end
     end
+    timer.Create(name,math.max(1,delay),1,function()
+        timer.Simple(0,function()
+            if IsValid(p) and p:SteamID64()==uid then scheduleGift(p) end
+        end)
+    end)
 end
-timer.Create("ShaftNewYear",10,0,presents)
+timer.Remove("ShaftNewYear")
+hook.Add("ShaftProfileReady","ShaftHourlyGift",scheduleGift)
+hook.Add("PlayerDisconnected","ShaftGiftLeave",function(p)
+    timer.Remove("ShaftNewYear_"..p:SteamID64())
+end)
+local function reschedule()
+    for _,p in ipairs(player.GetHumans()) do scheduleGift(p) end
+end
+cvars.AddChangeCallback("shaft_newyear",function() timer.Simple(0,reschedule) end,"ShaftGiftMode")
+timer.Simple(0,reschedule)
 local lastFeed=file.Read("shaft_lots.json","DATA")
 local function tick()
     local changed=false

@@ -91,6 +91,16 @@ hook.Add("Initialize","ShaftLiDiWeapons",function()
     end
 end)
 
+if SERVER then
+    local function logStage(stage)
+        print("[ShaftRound] "..os.date("%H:%M:%S").." "..game.GetMap().." "..stage)
+    end
+    for _,event in ipairs({"DeathrunBeginPrep","DeathrunBeginOver","PreCleanupMap","PostCleanupMap","PlayerDeath"}) do
+        local stage=event
+        hook.Add(stage,"ShaftRoundTimeline",function() logStage(stage) end)
+    end
+end
+
 -- RTD reconstruction from Shaft screenshots and rule 2.DR.1.
 local function movement(p,mv)
     local speed=p:GetNWFloat("shaft_dice_speed",1)
@@ -199,8 +209,8 @@ local effects={
     function() return empty end
 }
 local function roll(p)
-    if not IsValid(p) or not p:Alive() or p:Team()~=TEAM_RUNNER or ROUND:GetCurrent()~=ROUND_ACTIVE then
-        if IsValid(p) then p:DeathrunChatPrint("[Кости] Бросок доступен живым раннерам во время раунда.") end
+    if not IsValid(p) or not p:Alive() or (p:Team()~=TEAM_RUNNER and p:Team()~=TEAM_DEATH) or ROUND:GetCurrent()~=ROUND_ACTIVE then
+        if IsValid(p) then p:DeathrunChatPrint("[Кости] Бросок доступен живым участникам обеих команд во время раунда.") end
         return
     end
     local wait=math.ceil((p.ShaftRollTime or 0)-CurTime())

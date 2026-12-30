@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent
 status=root/'server/garrysmod/data/shaft_status.json'
 target='127.0.0.2'
 if len(sys.argv)>1 and os.environ.get('SHAFT_VPN')=='1':
-    # Bind the game itself to one installed VPN adapter. Never proxy guests as localhost.
+    # Select the VPN for players without pinning outbound Steam authentication to it.
     query="""Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.InterfaceDescription -match 'Radmin VPN|Hamachi|Famatech Radmin' } | ForEach-Object { Get-NetIPAddress -InterfaceIndex $_.ifIndex -AddressFamily IPv4 -AddressState Preferred | Select-Object -ExpandProperty IPAddress }"""
     addresses=subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive','-Command',query],text=True).split()
     choices=[str(ipaddress.IPv4Address(ip)) for ip in addresses if ip.startswith(('25.','26.'))]
@@ -14,8 +14,11 @@ if len(sys.argv)>1 and os.environ.get('SHAFT_VPN')=='1':
     else:
         target=input('Choose VPN IPv4 ('+', '.join(choices)+'): ').strip()
         if target not in choices: raise SystemExit('Invalid VPN address')
-    sys.argv[sys.argv.index('-ip')+1]=target
-    sys.argv.extend(['-nomaster'])
+    sys.argv[sys.argv.index('-ip')+1]='0.0.0.0'
+    # Source LAN mode rejects VPN peers on different subnets. Keep the VPN
+    # address check in the server addon and apply it before accepting players.
+    sys.argv[sys.argv.index('+sv_lan')+1]='0'
+    sys.argv[sys.argv.index('+servercfgfile')+1]='shaft_vpn.cfg'
     print('Friends: connect '+target+':27016',flush=True)
 listener=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
 listener.bind(('127.0.0.4',27016))
@@ -66,6 +69,14 @@ if len(sys.argv)>1:
     import os,json
     data=root/'server/garrysmod/data'
     data.mkdir(parents=True,exist_ok=True)
+    if target != '127.0.0.2':
+        guard=root/'server/garrysmod/lua/autorun/server/shaft_status.lua'
+        if 'ShaftVpnOnly' not in guard.read_text('utf8'):
+            raise SystemExit('Install the matching server files before VPN launch.')
+        cfg=data.parent/'cfg'
+        settings=(cfg/'shaft.cfg').read_bytes().splitlines(keepends=True)
+        (cfg/'shaft_vpn.cfg').write_bytes(b''.join(line for line in settings if line.strip().split()[:1]!=[b'sv_lan'])+b'\nsv_lan 0\nsv_region 255\n')
+    (data/'shaft_vpn_prefix.txt').write_text(target.split('.')[0] if target != '127.0.0.2' else '', 'ascii')
     marker=data/'shaft_loopback_maps.json'
     marker.write_text('[]')
     if '-ip' in sys.argv and sys.argv[sys.argv.index('-ip')+1]=='127.0.0.2':

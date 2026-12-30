@@ -67,78 +67,63 @@ SWEP.SuperFleshHitSound		= Sound("weapons/knife/knife_stab.wav")
 SWEP.ShootafterTakeout = 0
 SWEP.IdleTimer = CurTime()
 
-function SWEP:SecondaryAttack()
-	if true then return end
-	if ( self.ShootafterTakeout > CurTime() ) then return end		
-	self.Weapon:SetNextPrimaryFire( CurTime() + 0.5 )
-	self.Weapon:SetNextSecondaryFire( CurTime() + 0.5 )
-
-	self.Weapon:EmitSound(self.MissSound,100,math.random(90,120))
-	self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK_2)
-
-	self.Owner:SetAnimation( PLAYER_ATTACK1 ) --3rd Person Animation
+local function swing(self,strong)
+    local owner=self:GetOwner()
+    local now=CurTime()
+    if not IsValid(owner) or self.ShootafterTakeout>now or self:GetNextPrimaryFire()>now or self:GetNextSecondaryFire()>now then return end
+    self.ShaftInspectEnd=nil
+    self.LastPrimaryShot=now
+    self:SetNextPrimaryFire(now+0.5)
+    self:SetNextSecondaryFire(now+0.5)
+    owner:SetAnimation(PLAYER_ATTACK1)
+    local hit=false
+    self:FireBullets({Distance=75,Force=5,HullSize=7,Num=1,Tracer=0,Dir=owner:GetAimVector(),
+        Src=owner:GetShootPos(),Attacker=owner,Damage=strong and self.Secondary.Damage or self.Primary.Damage,
+        Callback=function(_,tr)
+            hit=tr.Hit
+            if SERVER and hit then
+                local flesh=IsValid(tr.Entity) and tr.Entity:IsPlayer()
+                sound.Play(flesh and (strong and self.SuperFleshHitSound or self["FleshHit"..math.random(4)]) or self.WallSound,tr.HitPos,75,100,1)
+            end
+        end})
+    local vm=owner:GetViewModel()
+    -- Shaft csgo_baseknife: use the weapon activity, then return to idle.
+    local act=strong and (hit and ACT_VM_HITCENTER2 or ACT_VM_MISSCENTER2)
+        or (hit and ACT_VM_HITCENTER or ACT_VM_MISSCENTER)
+    if not IsValid(vm) then return end
+    if vm:SelectWeightedSequence(act)<0 then
+        act=ACT_VM_PRIMARYATTACK
+        if strong then
+            if ACT_VM_PRIMARYATTACK_2 and vm:SelectWeightedSequence(ACT_VM_PRIMARYATTACK_2)>=0 then
+                act=ACT_VM_PRIMARYATTACK_2
+            elseif vm:SelectWeightedSequence(ACT_VM_SECONDARYATTACK)>=0 then
+                act=ACT_VM_SECONDARYATTACK
+            end
+        end
+    end
+    self:SendWeaponAnim(act)
+    self.ShaftAttackEnd=now+vm:SequenceDuration()
+    if SERVER and not hit then owner:EmitSound(self.MissSound,100,100,1) end
 end
-SWEP.LastPrimaryShot = CurTime()
-function SWEP:PrimaryAttack()
-
-	--if CurTime() < self.LastPrimaryShot + self.Primary.Delay then return end
-	self.LastPrimaryShot = CurTime()
-
-	local bullet = {}
-	bullet.Distance = 75
-	bullet.Force = 5
-	bullet.HullSize = 7
-	bullet.Num = 1
-	bullet.Tracer = 0
-	bullet.Dir = self.Owner:GetAimVector()
-	bullet.Src = self.Owner:GetShootPos()
-	bullet.Attacker = self.Owner
-	bullet.Damage = self.Primary.Damage
-
-	function bullet.Callback( ply, trace, dmginfo )
-		if SERVER then
-			if trace.Entity then
-				if trace.Entity:IsPlayer() then
-					sound.Play( self[ "FleshHit"..tostring( math.random(1,4) ) ], trace.HitPos, 75, 100, 1 )
-				else
-					sound.Play( self.WallSound, trace.HitPos, 75, 100, 1)
-				end
-			end
-		end
-	end
-
-	self.Weapon:FireBullets( bullet )
-
-	-- break shit???
-	local tr = self.Owner:GetEyeTrace()
-	if tr.HitPos:Distance( self.Owner:GetShootPos() ) < 75 then
-		if tr.Entity then
-			if SERVER then
-				local keyvalues = tr.Entity:GetKeyValues()
-				if keyvalues.classname == "func_breakable" then
-					--tr.Entity:Input("RemoveHealth", self.Owner, self.Weapon, self.Primary.Damage)
-				end
-			end
-		end
-	else
-		if SERVER then
-			self.Owner:EmitSound(self.MissSound, 100, 100, 1)
-		end
-	end
-
-	if ( self.ShootafterTakeout > CurTime() ) then return end		
-	self.Weapon:SetNextPrimaryFire( CurTime() + 0.5 )
-	self.Weapon:SetNextSecondaryFire( CurTime() + 0.5 )
-
-	self.Owner:SetAnimation( PLAYER_ATTACK1 );
-	self.Weapon:SendWeaponAnim( ACT_VM_PRIMARYATTACK )
-	
-	self.Owner:SetAnimation( PLAYER_ATTACK1 ) --3rd Person Animation
-	self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
-end
-
+function SWEP:PrimaryAttack() swing(self,false) end
+function SWEP:SecondaryAttack() swing(self,true) end
 function SWEP:Reload()
-	return false
+    local p=self:GetOwner()
+    if not IsValid(p) or not p:KeyPressed(IN_RELOAD) or self:GetNextPrimaryFire()>CurTime() or self:GetNextSecondaryFire()>CurTime() then return end
+    local vm=p:GetViewModel()
+    if not IsValid(vm) then return end
+    local act=vm:SelectWeightedSequence(ACT_VM_FIDGET)>=0 and ACT_VM_FIDGET or ACT_VM_DRAW
+    self:SendWeaponAnim(act)
+    self.ShaftAttackEnd=nil
+    self.ShaftInspectEnd=CurTime()+vm:SequenceDuration()
+end
+function SWEP:Think2()
+    local finish=self.ShaftAttackEnd or self.ShaftInspectEnd
+    if finish and CurTime()>=finish then
+        self.ShaftAttackEnd=nil
+        self.ShaftInspectEnd=nil
+        self:SendWeaponAnim(ACT_VM_IDLE)
+    end
 end
 
 function SWEP:CalcViewModelView( ply, opos, oang, pos, ang, fov )
@@ -149,8 +134,16 @@ function SWEP:CalcViewModelView( ply, opos, oang, pos, ang, fov )
 end
 
 function SWEP:Deploy()
+    self.ShaftAttackEnd=nil
+    self.ShaftInspectEnd=nil
 	self:SendWeaponAnim( ACT_VM_DRAW )
 	self.Owner:EmitSound( Sound("weapons/knife/knife_deploy1.wav") )
 	
 	return true
+end
+if CLIENT then
+    function SWEP:DrawWorldModel()
+        if ShaftFirstPersonTarget and ShaftFirstPersonTarget(self:GetOwner()) then return end
+        self:DrawModel()
+    end
 end

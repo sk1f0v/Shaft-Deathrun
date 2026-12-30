@@ -47,3 +47,13 @@ SWEP.IronSightsAng 		= Vector( 2.8, 0, 0 )
 
 
 
+
+-- DefaultReload owns the clip, reserve, animations and interruption on holster.
+function SWEP:Reload()
+    local p=self:GetOwner()
+    if not IsValid(p) or self:Clip1()>=self.Primary.ClipSize or p:GetAmmoCount(self:GetPrimaryAmmoType())<=0 then return end
+    if self:DefaultReload(ACT_VM_RELOAD) then
+        self:SetIronsights(false,true)
+        p:SetAnimation(PLAYER_RELOAD)
+    end
+end

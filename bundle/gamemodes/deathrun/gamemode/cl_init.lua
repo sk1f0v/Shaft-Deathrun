@@ -65,7 +65,86 @@ if CLIENT then
 	local ThirdpersonYaw = CreateClientConVar("deathrun_thirdperson_offset_yaw", 0, true, false)
 	local ThirdpersonRoll = CreateClientConVar("deathrun_thirdperson_offset_roll", 0, true, false)
 
+	-- Shaft's front view (100 forward, 9 down), scoped to the held camera.
+	local selfie, yaw, pitch, reach, height
+	local function resetCamera()
+		yaw, pitch, reach, height = 0, 0, 100, -9
+	end
+	local function heldCamera(ply)
+		if not IsValid(ply) or ply ~= LocalPlayer() or not ply:Alive() or ply:Team() == TEAM_SPECTATOR
+			or ply:GetObserverMode() ~= OBS_MODE_NONE or ply:InVehicle() or ply:GetViewEntity() ~= ply then return end
+		local wep = ply:GetActiveWeapon()
+		if IsValid(wep) and wep:GetClass() == "gmod_camera" then return wep end
+	end
+
+	concommand.Add("deathrun_toggle_thirdperson", function(ply)
+		local cam = heldCamera(ply)
+		if cam then
+			if selfie == cam then selfie = nil else selfie = cam end
+			resetCamera()
+			return
+		end
+		ply:ConCommand("deathrun_thirdperson_enabled " .. (ThirdpersonOn:GetBool() and "0" or "1"))
+	end)
+
+	hook.Add("Think", "ShaftCameraReset", function()
+		if not selfie then return end
+		local ply = LocalPlayer()
+		if heldCamera(ply) ~= selfie then
+			selfie = nil
+		elseif ply:KeyDown(IN_RELOAD) then
+			resetCamera()
+		end
+	end)
+
+	local function cameraInput()
+		return selfie and heldCamera(LocalPlayer()) == selfie and not gui.IsGameUIVisible()
+			and not gui.IsConsoleVisible() and not vgui.CursorVisible() and not LocalPlayer():IsTyping()
+	end
+
+	hook.Add("PlayerBindPress", "ShaftCameraReach", function(ply, bind, pressed)
+		if bind ~= "invnext" and bind ~= "invprev" then return end
+		if not cameraInput() then return end
+		if pressed then
+			local step = bind == "invprev" and 1 or -1
+			if input.IsKeyDown(KEY_LSHIFT) or input.IsKeyDown(KEY_RSHIFT) then
+				height = math.Clamp(height + step * 4, -64, 64)
+			else
+				reach = math.Clamp(reach - step * 5, 20, 120)
+			end
+		end
+		return true
+	end)
+
+	hook.Add("InputMouseApply", "ShaftCameraOrbit", function(cmd, x, y, angles)
+		if not cameraInput() then return end
+		if cmd:KeyDown(IN_RELOAD) then
+			resetCamera()
+		elseif not cmd:KeyDown(IN_ATTACK2) then
+			yaw = math.NormalizeAngle(yaw - x * 0.05)
+			pitch = math.Clamp(pitch + y * 0.05, -80, 80)
+		end
+		-- Preserve raw mouse deltas for the weapon's normal zoom and roll.
+		cmd:SetViewAngles(angles)
+		return true
+	end)
+
 	local function CalcViewThirdPerson( ply, pos, ang, fov, nearz, farz )
+		local cam = heldCamera(ply)
+		if cam and selfie == cam then
+			-- Rotate the lens independently of the camera mount.
+			local mount = pos + Angle(0, ang.y, 0):Forward() * reach + Vector(0,0,height)
+			local tr = util.TraceHull({
+				start = pos, endpos = mount,
+				mins = Vector(-5,-5,-5), maxs = Vector(5,5,5),
+				filter = ply, mask = MASK_SHOT_HULL
+			})
+			if tr.StartSolid or tr.HitPos:DistToSqr(pos) < 144 then
+				return {origin = pos, angles = ang, fov = fov, drawviewer = false}
+			end
+			local aim = Angle(pitch, ang.y + 180 + yaw, cam:GetRoll())
+			return {origin = tr.HitPos, angles = aim, fov = fov, drawviewer = true}
+		end
 
 		if ThirdpersonOn:GetBool() == true and ply:Alive() and (ply:Team() ~= TEAM_SPECTATOR) then
 			local view = {}
@@ -120,22 +199,13 @@ if CLIENT then
 
 	local function DrawLocalPlayerThirdPerson()
 		local ply = LocalPlayer()
+		if selfie and heldCamera(ply) == selfie then return end -- CalcView decides near walls.
 		if ThirdpersonOn:GetBool() == true and ply:Alive() and (ply:Team() ~= TEAM_SPECTATOR) then
 			return true
 		end
 	end
 	hook.Add("ShouldDrawLocalPlayer", "deathrun_thirdperson_script", DrawLocalPlayerThirdPerson)
-else
-
 end
-
-concommand.Add("deathrun_toggle_thirdperson", function(ply)
-	if GetConVarNumber("deathrun_thirdperson_enabled") == 0 then
-		ply:ConCommand("deathrun_thirdperson_enabled 1")
-	else
-		ply:ConCommand("deathrun_thirdperson_enabled 0")
-	end
-end)
 
 hook.Add("CreateMove",'CheckClientsideKeyBinds', function()
 	local ply = LocalPlayer()

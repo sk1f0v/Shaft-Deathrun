@@ -240,6 +240,12 @@ end
 show=function(i)
     if IsValid(chooser) then chooser:Remove() end
     if IsValid(detail) then detail:Remove() end
+    if IsValid(F) and S and S.trade and S.trade.active and F.tradeId==S.trade.id then
+        F:MakePopup()
+        tab=3
+        render()
+        return
+    end
     if IsValid(F) then F:Remove() end
     tab=i
     F=vgui.Create(".CCFrame")
@@ -614,12 +620,24 @@ local function tradePrompt(trade)
         if MV and MV.Active then panel:Remove() end
     end
 end
-hook.Add("CreateMove","ShaftTradeReply",function()
-    if not IsValid(prompt) or not prompt:IsVisible() or (MV and MV.Active) or vgui.GetKeyboardFocus() or gui.IsGameUIVisible() or gui.IsConsoleVisible() or LocalPlayer():IsTyping() then return end
+local function replyTrade(op)
+    local focus=vgui.GetKeyboardFocus()
+    if IsValid(focus) and focus:GetClassName()=="TextEntry" then return end
+    if not IsValid(prompt) or not prompt:IsVisible() or (MV and MV.Active) or gui.IsGameUIVisible() or gui.IsConsoleVisible() or LocalPlayer():IsTyping() then return end
     local t=S and S.trade
     if not t or not t.incoming or t.active then return end
-    local op=input.WasKeyPressed(KEY_9) and "accept" or input.WasKeyPressed(KEY_0) and "cancel"
-    if op then send(op,{id=t.id,rev=t.rev}) prompt:Remove() end
+    send(op,{id=t.id,rev=t.rev})
+    prompt:Remove()
+    return true
+end
+hook.Add("PlayerBindPress","ShaftTradeSlots",function(_,bind,pressed)
+    if not pressed then return end
+    if bind=="slot9" then return replyTrade("accept") end
+    if bind=="slot10" then return replyTrade("cancel") end
+end)
+hook.Add("PlayerButtonDown","ShaftTradeReply",function(p,key)
+    if p~=LocalPlayer() or not IsFirstTimePredicted() then return end
+    if key==KEY_9 then replyTrade("accept") elseif key==KEY_0 then replyTrade("cancel") end
 end)
 net.Receive("ShaftMarketState",function()
     local data=net.ReadData(net.ReadUInt(16))
@@ -628,7 +646,17 @@ net.Receive("ShaftMarketState",function()
     if not S or (S.trade and S.trade.id)~=(nextState.trade and nextState.trade.id) or (nextState.trade and nextState.trade.active) then
         tradePrompt(nextState.trade)
     end
+    local trade=nextState.trade
+    local opening=trade and trade.active and not (S and S.trade and S.trade.active and S.trade.id==trade.id)
     S=nextState
+    if opening then
+        show(3)
+        local frame,id=F,trade.id
+        frame.tradeId=id
+        frame.OnClose=function()
+            if S and S.trade and S.trade.id==id then send("cancel",{id=id}) end
+        end
+    end
     if IsValid(chooser) then chooser.RefreshLinks() end
     local spin=S.spin
     local animate=spin and not spin.all and IsValid(detail) and spin.caseId==selected

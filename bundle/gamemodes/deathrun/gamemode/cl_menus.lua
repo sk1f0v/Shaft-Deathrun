@@ -13,11 +13,11 @@ local crosshair_convars = {
 }
 
 function DR:OpenCrosshairCreator()
-	local frame = vgui.Create("deathrun_window")
+	local frame = vgui.Create(".CCFrame")
 	frame:SetSize(640,480)
 	frame:Center()
 	frame:MakePopup()
-	frame:SetTitle("Crosshair Creator")
+	frame:SetTitle("Настройки прицела")
 
 	local panel = vgui.Create("DPanel", frame)
 	panel:SetSize( frame:GetWide()-8, frame:GetTall()-44 )
@@ -161,14 +161,14 @@ end)
 
 function DR:OpenHelp()
 
-	local frame = vgui.Create("deathrun_window")
+	local frame = vgui.Create(".CCFrame")
 	frame:SetSize(ScrW(), ScrH())
 	frame:Center()
 	frame:MakePopup()
-	frame:SetTitle("Deathrun Help")
+	frame:SetTitle("Помощь Deathrun")
 
 	local lbl = vgui.Create("DLabel", frame)
-	lbl:SetText("Please wait while page loads...")
+	lbl:SetText("Загрузка страницы…")
 	lbl:SetFont("deathrun_derma_Large")
 	lbl:SizeToContents()
 	lbl:Center()
@@ -185,11 +185,11 @@ concommand.Add("deathrun_open_help", function()
 end)
 
 function DR:OpenZoneEditor()
-	local frame = vgui.Create("deathrun_window")
+	local frame = vgui.Create(".CCFrame")
 	frame:SetSize(320,480)
 	frame:Center()
 	frame:MakePopup()
-	frame:SetTitle("Zone Editor")
+	frame:SetTitle("Редактор зон")
 
 	local panel = vgui.Create("DPanel", frame)
 	panel:SetSize( frame:GetWide()-8, frame:GetTall()-44 )
@@ -226,7 +226,7 @@ function DR:OpenZoneEditor()
 	local lbl = vgui.Create("DLabel")
 	lbl:SetFont("deathrun_derma_Small")
 	lbl:SetTextColor(DR.Colors.Text.Turq)
-	lbl:SetText("Create Zone")
+	lbl:SetText("Создать зону")
 	lbl:SizeToContents()
 	lbl:SetWide( dlist:GetWide() )
 	dlist:Add(lbl)
@@ -234,7 +234,7 @@ function DR:OpenZoneEditor()
 	local lbl = vgui.Create("DLabel")
 	lbl:SetFont("deathrun_derma_Tiny")
 	lbl:SetTextColor( DR.Colors.Text.Grey3 )
-	lbl:SetText("Zone Name:")
+	lbl:SetText("Название зоны")
 	lbl:SizeToContents()
 	lbl:SetWide( dlist:GetWide()/2 -2 )
 	dlist:Add(lbl)
@@ -247,7 +247,7 @@ function DR:OpenZoneEditor()
 	local lbl = vgui.Create("DLabel")
 	lbl:SetFont("deathrun_derma_Tiny")
 	lbl:SetTextColor( DR.Colors.Text.Grey3 )
-	lbl:SetText("Zone Type:")
+	lbl:SetText("Тип зоны")
 	lbl:SizeToContents()
 	lbl:SetWide( dlist:GetWide()/2 -2 )
 	dlist:Add(lbl)
@@ -262,7 +262,7 @@ function DR:OpenZoneEditor()
 
 	local sbmt =  vgui.Create("deathrun_button")
 	sbmt:SetSize(dlist:GetWide(), 18)
-	sbmt:SetText("Create Zone")
+	sbmt:SetText("Создать зону")
 	sbmt:SetFont("deathrun_derma_Tiny")
 	sbmt:SetOffsets(0,0)
 	dlist:Add(sbmt)
@@ -272,7 +272,7 @@ function DR:OpenZoneEditor()
 	sbmt.dd = dd
 
 	function te:OnTextChanged()
-		self.sbmt:SetText("Create Zone '"..self:GetText().."'")
+		self.sbmt:SetText("Создать зону '"..self:GetText().."'")
 	end
 
 	function sbmt:DoClick()
@@ -283,7 +283,7 @@ function DR:OpenZoneEditor()
 	local lbl = vgui.Create("DLabel")
 	lbl:SetFont("deathrun_derma_Small")
 	lbl:SetTextColor(DR.Colors.Text.Turq)
-	lbl:SetText("Modify Zone")
+	lbl:SetText("Изменить зону")
 	lbl:SizeToContents()
 	lbl:SetWide( dlist:GetWide() )
 	dlist:Add(lbl)
@@ -311,8 +311,8 @@ function DR:OpenZoneEditor()
 			if zone.type then
 				local col = zone.color
 				local info = {
-					"Zone Name: "..self.dd:GetValue(),
-					"Zone Type: "..zone.type,
+					"Название зоны "..self.dd:GetValue(),
+					"Тип зоны "..zone.type,
 					"Pos1: "..tostring(zone.pos1),
 					"Pos2: "..tostring(zone.pos2),
 					"Color:".." "..tostring(col.r).." "..tostring(col.g).." "..tostring(col.b).." "..tostring(col.a),
@@ -339,7 +339,7 @@ function DR:OpenZoneEditor()
 
 	local but =  vgui.Create("deathrun_button")
 	but:SetSize(dlist:GetWide(), 18)
-	but:SetText("Set zone color")
+	but:SetText("Цвет зоны")
 	but:SetFont("deathrun_derma_Tiny")
 	but:SetOffsets(0,0)
 	but.dd = dd
@@ -352,7 +352,7 @@ function DR:OpenZoneEditor()
 
 	local but =  vgui.Create("deathrun_button")
 	but:SetSize(dlist:GetWide(), 18)
-	but:SetText("Set Pos1 to eyetrace")
+	but:SetText("Первая точка по прицелу")
 	but:SetFont("deathrun_derma_Tiny")
 	but:SetOffsets(0,0)
 	but.dd = dd
@@ -363,7 +363,7 @@ function DR:OpenZoneEditor()
 
 	local but =  vgui.Create("deathrun_button")
 	but:SetSize(dlist:GetWide(), 18)
-	but:SetText("Set Pos2 to eyetrace")
+	but:SetText("Вторая точка по прицелу")
 	but:SetFont("deathrun_derma_Tiny")
 	but:SetOffsets(0,0)
 	but.dd = dd
@@ -374,7 +374,7 @@ function DR:OpenZoneEditor()
 
 	local but =  vgui.Create("deathrun_button")
 	but:SetSize(dlist:GetWide(), 18)
-	but:SetText("Remove this zone")
+	but:SetText("Удалить зону")
 	but:SetFont("deathrun_derma_Tiny")
 	but:SetOffsets(0,0)
 	but.dd = dd
@@ -424,7 +424,7 @@ end
 
 function DR:OpenQuickInfo()
 
-	local frame = vgui.Create("deathrun_window")
+	local frame = vgui.Create(".CCFrame")
 	frame:SetSize( DR.MOTDWidth, DR.MOTDHeight )
 	frame:Center()
 	frame:MakePopup()
@@ -437,7 +437,7 @@ function DR:OpenQuickInfo()
 	end
 
 	local lbl = vgui.Create("DLabel", frame)
-	lbl:SetText("Please wait while page loads...")
+	lbl:SetText("Загрузка страницы…")
 	lbl:SetFont("deathrun_derma_Large")
 	lbl:SizeToContents()
 	lbl:Center()
@@ -513,11 +513,11 @@ end
 -- waiting menu
 function DR:OpenWaitingMenu()
 
-	local frame = vgui.Create("deathrun_window")
+	local frame = vgui.Create(".CCFrame")
 	frame:SetSize(600,270)
 	frame:Center()
 	frame:MakePopup()
-	frame:SetTitle("Waiting For Players")
+	frame:SetTitle("Ожидание игроков")
 
 	local panel = vgui.Create("panel", frame)
 	panel:SetSize(frame:GetWide()-8, frame:GetTall()-44)
@@ -531,16 +531,7 @@ function DR:OpenWaitingMenu()
 
 		local ix, iy, iw, ih = x+8, y+8, w-16, h-16
 
-		local info = [[Welcome to the server! Currently there are no players online. 
-		This means that you can explore the map at your own pace 
-		from the safety of godmode, so you can practice 
-		your Bhop and check for auto-traps with ease.\n\n
-		Some useful commands:\n
-		\t\b !respawn - Respawn yourself.\n
-		\t\b !cleanup - Reset all traps on the map.\n
-		\t\b !help - View the help menu.\n\n
-		Enjoy, and have fun!]]
-
+		local info = "Раунд начнётся, когда на сервере будет достаточно игроков."
 		info = DR:GetWordWrapText( info, iw, "deathrun_hud_Medium_light" )
 		deathrunShadowText(info, "deathrun_hud_Medium_light", ix, iy, HexColor("#303030"), nil, nil, 0 )
 	end
@@ -550,54 +541,37 @@ concommand.Add("deathrun_open_waitingmenu", function()
 	DR:OpenWaitingMenu()
 end)
 
-function DR:OpenForcedSpectatorMenu( msg )
-
-	local frame = vgui.Create( "deathrun_window" )
-	frame:SetSize( 640, 200 )
-	frame:Center()
-	frame:SetTitle("Moved to Spectator")
-	frame:MakePopup()
-
-	local panel = vgui.Create("panel", frame)
-	panel:SetSize(frame:GetWide()-8, frame:GetTall()-44)
-	panel:SetPos(4,32)
-
-	function panel:Paint(w,h)
-		local x,y = 0, 0
-
-		surface.SetDrawColor(DR.Colors.Text.Clouds)
-		surface.DrawRect(x,y,w,h)
-
-		local ix, iy, iw, ih = x+8, y+8, w-16, h-16
-
-		local info = [[You have been moved to the Spectator team for being AFK. 
-		To move back, either click on one of the buttons below or visit the 
-		Spectator section of the F2 menu.
-		\n\nWould you like to move back into to the game?]]
-
-		if msg then info = msg end
-
-		info = DR:GetWordWrapText( info, iw, "deathrun_hud_Medium_light" )
-		deathrunShadowText(info, "deathrun_hud_Medium_light", ix, iy, HexColor("#303030"), nil, nil, 0 )
-	end
-
-	local cont = vgui.Create("deathrun_button", panel)
-	cont:SetSize((panel:GetWide() - 3*4)/2, 32 )
-	cont:SetPos(4, panel:GetTall()-32 -4)
-	cont:SetText("No, I'm okay with this.")
-
-	function cont:DoClick()
-		self:GetParent():GetParent():Close()
-	end
-
-	local back = vgui.Create("deathrun_button", panel)
-	back:SetSize((panel:GetWide() - 3*4)/2, 32 )
-	back:SetPos(8+(panel:GetWide() - 3*4)/2, panel:GetTall()-32 -4)
-	back:SetText("Yes, please move me back.")
-	function back:DoClick()
-		LocalPlayer():ConCommand("deathrun_spectate_only 0")
-		self:GetParent():GetParent():Close()
-	end
+-- Shaft Murder: MovedAFKPlayer. Keep Deathrun's spectator flag and round rules.
+function DR:OpenForcedSpectatorMenu()
+    if IsValid(self.ShaftSpectatorDialog) then self.ShaftSpectatorDialog:Remove() end
+    local frame = vgui.Create("DFrame")
+    self.ShaftSpectatorDialog = frame
+    frame:SetSize(350,130)
+    frame:Center()
+    frame:SetTitle("")
+    frame:SetDraggable(false)
+    frame:SetDeleteOnClose(true)
+    frame:MakePopup()
+    frame.Paint = function(panel,w,h)
+        DR:DrawPanelBlur(panel,4)
+        draw.RoundedBox(0,0,0,w,h,Color(35,35,35,200))
+        draw.SimpleText("Вы были переведены в наблюдатели.", "S_Light_15",w/2,40,color_white,TEXT_ALIGN_CENTER,TEXT_ALIGN_CENTER)
+        draw.SimpleText("Для того чтобы зайти в игру", "S_Light_15",w/2,60,color_white,TEXT_ALIGN_CENTER,TEXT_ALIGN_CENTER)
+    end
+    local back = vgui.Create("DButton",frame)
+    back:SetPos(0,80)
+    back:SetSize(350,50)
+    back:SetText("")
+    back.Paint = function(button,w,h)
+        draw.RoundedBox(0,0,0,w,h,Color(85,125,37,button:IsHovered() and 230 or 0))
+        draw.SimpleText("НАЖМИТЕ НА МЕНЯ", "S_Light_20",w/2,(h-4)/2,color_white,TEXT_ALIGN_CENTER,TEXT_ALIGN_CENTER)
+    end
+    back.DoClick = function()
+        if self.ShaftSpectatorDialog ~= frame then return end
+        self.ShaftSpectatorDialog = nil
+        frame:Remove()
+        RunConsoleCommand("deathrun_spectate_only","0")
+    end
 end
 
 concommand.Add("deathrun_open_forcespectatormenu", function()

@@ -26,7 +26,9 @@ local function load(p)
     for _,field in ipairs({"points","owned","equipped","wins","kills","deaths","minutes","finishes"}) do
         p:SetNWInt("shaft_"..field,tonumber(row[field]))
     end
+    local first=p.ShaftProfile~=k
     p.ShaftProfile=k
+    if first then hook.Run("ShaftProfileReady",p) end
     return row
 end
 local function update(p,change,condition)

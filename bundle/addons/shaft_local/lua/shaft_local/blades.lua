@@ -1,3 +1,10 @@
+if CLIENT then
+    function ShaftFirstPersonTarget(p)
+        local viewer=LocalPlayer()
+        return IsValid(viewer) and (viewer==p and not viewer:ShouldDrawLocalPlayer()
+            or viewer:GetObserverMode()==OBS_MODE_IN_EYE and viewer:GetObserverTarget()==p)
+    end
+end
 -- Only models already mounted in the local content pack are referenced here.
 local root="models/weapons/tfa_csgo/"
 ShaftBlades={
@@ -94,30 +101,8 @@ for i,b in ipairs(ShaftBlades) do
     end
     local w={Base="weapon_knife",PrintName=b[1],ViewModel=b.vm,WorldModel=b.wm,
         UseHands=true,Spawnable=false,ViewModelFOV=profile and profile.fov or 68,HoldType="knife",ShaftBlade=true}
-    if b[3]=="vorpaldlc" or b[3]=="infinity_daggers" then
-        function w:PrimaryAttack()
-            weapons.GetStored("weapon_knife").PrimaryAttack(self)
-            self:SendWeaponAnim(ACT_VM_MISSCENTER)
-        end
-    elseif not b[4] and b[3]~="ebony" and (not profile or profile.vm:find("tfa_csgo",1,true)) then
-        w.ShaftTranslate=true
-        function w:Think2()
-            local p=self:GetOwner()
-            if not IsValid(p) then return end
-            local vm=p:GetViewModel()
-            if IsValid(vm) and (vm:GetCycle()>=0.98 or vm:GetSequence()==0) and vm:GetSequenceActivity(vm:GetSequence())~=ACT_VM_IDLE then
-                self:SendWeaponAnim(ACT_VM_IDLE)
-            end
-        end
-        function w:PrimaryAttack()
-            weapons.GetStored("weapon_knife").PrimaryAttack(self)
-            self:SendWeaponAnim(ACT_VM_MISSCENTER)
-        end
-        function w:SecondaryAttack()
-            self:SendWeaponAnim(ACT_VM_FIDGET)
-            self:SetNextSecondaryFire(CurTime()+1.5)
-        end
-    end
+    w.ShaftTranslate=not b[4] and b[3]~="ebony" and (not profile or profile.vm:find("tfa_csgo",1,true)~=nil)
+    w.ShaftSlash=w.ShaftTranslate or b[3]=="vorpaldlc" or b[3]=="infinity_daggers"
     if b.prop and CLIENT then
         local path=b.prop
         local function drawProp(self,owner,first)
@@ -163,9 +148,11 @@ for i,b in ipairs(ShaftBlades) do
         function w:ShaftDrawGrip(vm) drawProp(self,vm,true) end
         function w:DrawWorldModel()
             local p=self:GetOwner()
+            if IsValid(p) and ShaftFirstPersonTarget(p) then return end
             if not IsValid(p) or not drawProp(self,p,false) then self:DrawModel() end
         end
     end
+    if CLIENT and b.prop then w.DrawWorldModelTranslucent=w.DrawWorldModel end
     weapons.Register(w,b.class)
 end
 if CLIENT then
@@ -178,13 +165,31 @@ if CLIENT then
         w:ShaftDrawGrip(vm)
     end)
     local adapter,arms
+    local function releaseHands()
+        local oldArms,oldAdapter=arms,adapter
+        arms,adapter=nil,nil
+        if IsValid(oldArms) then oldArms:Remove() end
+        if IsValid(oldAdapter) then oldAdapter:Remove() end
+    end
+    hook.Run("ShaftReleaseHands")
+    hook.Add("ShaftReleaseHands","ShaftHandsRefresh",releaseHands)
+    hook.Add("PreCleanupMap","ShaftHandsCleanup",releaseHands)
+    hook.Add("ShutDown","ShaftHandsShutdown",releaseHands)
+    -- Some meshes (including Alice) weight the palm to Anim_Attachment_LH.
+    -- Collapsing that bone with the torso pulls the hand behind the camera.
+    local function armBone(name)
+        name=name:lower()
+        if name:match("anim_attachment_[lr]h$") then return true end
+        local part=name:match("bip01_[lr]_(.+)")
+        return part and (part:find("arm") or part:find("hand") or part:find("finger")
+            or part=="wrist" or part=="ulna" or part=="elbow" or part=="shoulder")
+    end
     local function hideBody(ent,count)
         local hidden=ent.ShaftHidden
         if not hidden then
             hidden={}
             for i=0,count-1 do
-                local part=ent:GetBoneName(i):lower():match("bip01_[lr]_(.+)")
-                if not part or not (part:find("arm") or part:find("hand") or part:find("finger")) then
+                if not armBone(ent:GetBoneName(i)) then
                     hidden[#hidden+1]=i
                 end
             end
@@ -221,10 +226,12 @@ if CLIENT then
             parent=adapter
         end
         local path=body and p:GetModel() or custom and h:GetModel() or "models/weapons/c_arms_citizen.mdl"
-        if IsValid(arms) and arms:GetModel()~=path then arms:Remove() end
+        if IsValid(arms) and arms:GetModel()~=path then arms:Remove() arms=nil end
         if not IsValid(arms) then
             arms=ClientsideModel(path)
-            if body and IsValid(arms) then arms:AddCallback("BuildBonePositions",hideBody) end
+            if body and IsValid(arms) then
+                arms:AddCallback("BuildBonePositions",hideBody)
+            end
         end
         if not IsValid(arms) then return end
         if arms:GetParent()~=parent then attach(arms,parent) end

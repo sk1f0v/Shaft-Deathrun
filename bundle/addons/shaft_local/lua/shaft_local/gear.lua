@@ -20,6 +20,7 @@ table.insert(goods.hats,{"Шляпа Мораг","models/pacagma/xenoblade_chron
 table.insert(goods.hats,{"Мотошлем","models/fallout 3/motorcycle_helmet.mdl","Head1",12})
 table.insert(goods.hats,{"Польский берет","models/fallout 3/polish_beret.mdl","Head1",12})
 ShaftGoodsCatalog=goods
+ShaftDeathEffectsEnabled=false -- Temporary switch, keep saved equipment intact.
 local function key(k) return "shaft_gear_"..k end
 local wearSlots={"hats","face","masks","medals","casehat"}
 local function equipped(p,k)
@@ -151,6 +152,7 @@ end
 if SERVER then
     util.AddNetworkString("ShaftDeathFX")
     hook.Add("PlayerDeath","ShaftDeathFX",function(p)
+        if not ShaftDeathEffectsEnabled then return end
         local id=equipped(p,"deathfx")
         if not goods.deathfx[id] then return end
         net.Start("ShaftDeathFX")
@@ -160,11 +162,11 @@ if SERVER then
         net.Broadcast()
     end)
     local function restore(p)
-        if not IsValid(p) or p:IsBot() then return end
+        if not IsValid(p) or p:IsBot() or not p:IsFullyAuthenticated() then return end
         if p:GetPData("shaft_gear_revision","0")=="0" then
             local old=tonumber(p:GetPData(key("fx"),"0")) or 0
             if old>=62 and old<=64 then
-                p:SetPData(key("deathfx"),old-61)
+                if ShaftDeathEffectsEnabled then p:SetPData(key("deathfx"),old-61) end
                 p:SetPData(key("fx"),0)
             end
             local hat=tonumber(p:GetPData(key("hats"),"0")) or 0
@@ -180,12 +182,18 @@ if SERVER then
         end
         for k,list in pairs(goods) do
             local id=tonumber(p:GetPData(key(k),"0"))
+            if k=="deathfx" and not ShaftDeathEffectsEnabled and id~=0 then
+                p:RemovePData(key(k))
+                id=0
+            end
             p:SetNWInt(key(k),list[id] and id or 0)
         end
     end
     hook.Add("PlayerSpawn","ShaftGear",restore)
+    hook.Add("ShaftProfileReady","ShaftGearAuth",restore)
     concommand.Add("shaft_gear",function(p,_,args)
         local k,id=args[1],tonumber(args[2])
+        if k=="deathfx" and not ShaftDeathEffectsEnabled then return end
         if k=="firearms" or not IsValid(p) or not p:IsFullyAuthenticated() or not goods[k] or (id~=0 and not goods[k][id]) or (p.ShaftGearNext or 0)>CurTime() then return end
         p.ShaftGearNext=CurTime()+0.15
         if k=="skin" and id>0 and not ShaftSelectBlade(p,goods.skin[id][3]) then return end
@@ -196,7 +204,7 @@ if SERVER then
 end
 hook.Add("InitPostEntity","ShaftParticles",function()
     local loaded={}
-    for _,group in ipairs({goods.fx,goods.deathfx}) do
+    for _,group in ipairs({goods.fx,ShaftDeathEffectsEnabled and goods.deathfx or nil}) do
       for _,v in ipairs(group) do
         if not loaded[v[3]] then game.AddParticles("particles/"..v[3]..".pcf") loaded[v[3]]=true end
         PrecacheParticleSystem(v[2])
@@ -324,19 +332,24 @@ hook.Add("PlayerSwitchWeapon","ShaftSwitchFinish",function(p)
     if p==LocalPlayer() then restoreVM(p:GetViewModel()) end
 end)
 local models,particles={},{}
+local generation=0
 local function clear(p)
-    if models[p] then for _,e in pairs(models[p]) do if IsValid(e) then e:Remove() end end models[p]=nil end
-    local fx=particles[p]
-    if fx and IsValid(fx.obj) then fx.obj:StopEmissionAndDestroyImmediately() end
-    particles[p]=nil
+    -- Detach ownership first. Removing a client model also fires EntityRemoved.
+    local group,fx=models[p],particles[p]
+    models[p],particles[p]=nil,nil
+    if fx and IsValid(fx.obj) then fx.obj:StopEmission(false,true) end
+    if group then
+        for _,e in pairs(group) do if IsValid(e) then e:Remove() end end
+    end
 end
 hook.Add("EntityRemoved","ShaftGearClean",clear)
 local function clearAllGear()
+    generation=generation+1
     for p in pairs(models) do clear(p) end
     for p in pairs(particles) do clear(p) end
 end
 hook.Add("ShutDown","ShaftGearShutdown",clearAllGear)
-hook.Add("PostCleanupMap","ShaftGearCleanup",clearAllGear)
+hook.Add("PreCleanupMap","ShaftGearCleanup",clearAllGear)
 hook.Run("ShaftUnloadGear")
 hook.Add("ShaftUnloadGear","ShaftGearReload",clearAllGear)
 timer.Create("ShaftGearEffects",0.25,0,function()
@@ -349,12 +362,12 @@ timer.Create("ShaftGearEffects",0.25,0,function()
             paintBlade(w,p,w)
         end
         local id=p:GetNWInt(key("fx"),0)
-        if p==LocalPlayer() and not p:ShouldDrawLocalPlayer() then id=0 end
+        if ShaftFirstPersonTarget(p) then id=0 end
         if id>0 and p~=LocalPlayer() and EyePos():DistToSqr(p:GetPos())>2500*2500 then id=0 end
         local fx=particles[p]
         if fx and (fx.id~=id or not IsValid(fx.obj) or fx.obj:IsFinished()) then
-            if IsValid(fx.obj) then fx.obj:StopEmissionAndDestroyImmediately() end
             particles[p]=nil
+            if IsValid(fx.obj) then fx.obj:StopEmission(false,true) end
         end
         if id>0 and not particles[p] and goods.fx[id] then
             local obj=CreateParticleSystem(p,goods.fx[id][2],PATTACH_ABSORIGIN_FOLLOW,0,Vector(0,0,id>7 and id<=15 and 30 or 78))
@@ -365,22 +378,26 @@ timer.Create("ShaftGearEffects",0.25,0,function()
 end)
 -- PlayerDeath also fires when the mode suppresses the client ragdoll.
 net.Receive("ShaftDeathFX",function()
+    if not ShaftDeathEffectsEnabled then return end
     local p,at=net.ReadEntity(),net.ReadVector()
     local def=goods.deathfx[net.ReadUInt(8)]
     if not def then return end
+    local epoch=generation
     timer.Simple(.1,function()
-        local rag=IsValid(p) and not p:Alive() and p:GetRagdollEntity()
+        if generation~=epoch or not IsValid(p) or p:Alive() then return end
+        local rag=p:GetRagdollEntity()
         if not IsValid(rag) then
             ParticleEffect(def[2],at,angle_zero)
             return
         end
-        ParticleEffectAttach(def[2],PATTACH_ABSORIGIN_FOLLOW,rag,0)
+        -- A round reset can delete the ragdoll while its effect is still running.
+        ParticleEffect(def[2],rag:WorldSpaceCenter(),angle_zero)
         if def[3]~="dissolve_w" then return end
         local color=rag:GetColor()
         rag:SetRenderMode(RENDERMODE_TRANSALPHA)
         local start=CurTime()
         local function fade()
-            if not IsValid(rag) then return end
+            if generation~=epoch or not IsValid(rag) then return end
             local alpha=math.Clamp(1-(CurTime()-start)/1.2,0,1)
             rag:SetColor(Color(color.r,color.g,color.b,color.a*alpha))
             if alpha>0 then timer.Simple(.03,fade) end
@@ -492,7 +509,7 @@ local function drawGear(p,owner,view)
         end
     end
 end
-hook.Add("PostPlayerDraw","ShaftGearDraw",function(p) if p:Alive() then drawGear(p,p) end end)
+hook.Add("PostPlayerDraw","ShaftGearDraw",function(p) if p:Alive() and not ShaftFirstPersonTarget(p) then drawGear(p,p) end end)
 local function releaseFX(view)
     if IsValid(view.effect) then view.effect:StopEmissionAndDestroyImmediately() end
     view.effect=nil view.effectID=nil

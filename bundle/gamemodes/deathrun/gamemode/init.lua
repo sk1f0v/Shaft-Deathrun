@@ -125,6 +125,11 @@ local dropWeaponsOnDeath = CreateConVar("deathrun_drop_weapons_on_death", 1, def
 
 hook.Add("PlayerSpawn", "DeathrunSetPlayerModels", function( ply )
 
+    local selected=hook.Run("ChangePlayerModel",ply)
+    if selected then
+        if ply:GetModel()~=selected then ply:SetModel(selected) end
+        return
+    end
 	--if dropWeaponsOnDeath
 
 	if ply:Team() == TEAM_DEATH then
@@ -138,17 +143,6 @@ hook.Add("PlayerSpawn", "DeathrunSetPlayerModels", function( ply )
 	    ply:SetModel( table.Random( playermodels ) )
 	end
 
-	local mdl = hook.Call("ChangePlayerModel", nil, ply)
-	if mdl then
-		ply:SetModel( mdl )
-	else
-		if (not ply:GetModel()) or ply:GetModel() == "models/player.mdl" then -- don't override the current set model if there is one
-			print("Player "..tostring(ply:Nick()).." did not have a model - setting them a new one.")
-			ply:SetModel( table.Random( playermodels ) )
-			
-		end
-	end
-	
 end)
 
 local function SpawnSpectator( ply )

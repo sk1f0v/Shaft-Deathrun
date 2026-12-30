@@ -298,7 +298,7 @@ function ShaftLocalFinish(f,preview,content,side,top,bar)
             for _,k in ipairs(accessorySlots) do
                 for i,v in ipairs(ShaftGoodsCatalog[k] or {}) do gear(k,i,v) end
             end
-        elseif category==17 then
+        elseif category==17 and ShaftDeathEffectsEnabled then
             for i,v in ipairs(ShaftGoodsCatalog.deathfx) do gear("deathfx",i,v) end
         elseif mode==1 and category==9 then
             for i,v in ipairs(ShaftGoodsCatalog.fx) do gear("fx",i,v) end
@@ -610,9 +610,10 @@ function ShaftLocalFinish(f,preview,content,side,top,bar)
                 end
             end
         end
+        if not ShaftDeathEffectsEnabled and category==17 then category=1 end
         if mode==3 and not visible[category] then category=1 end
         for _,n in ipairs(order) do
-            if mode==1 or visible[n] then
+            if (n~=17 or ShaftDeathEffectsEnabled) and (mode==1 or visible[n]) then
                 local b=action(actions,titles[n],function() selectPage(mode,n) end)
                 f.ShaftCategories[n]=b b.selected=category==n
             end

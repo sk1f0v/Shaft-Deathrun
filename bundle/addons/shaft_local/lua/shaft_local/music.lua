@@ -179,7 +179,10 @@ if SERVER then
     local function cancel(p,msg)
         local job=jobs[p]
         if job then file.Delete(job.part) jobs[p]=nil end
-        if msg then reply(p,0,msg) end
+        if msg then
+            if job then print("[ShaftMusic] interrupted at "..job.pos.."/"..job.total.." · "..msg) end
+            reply(p,0,msg)
+        end
     end
     if hook then
         hook.Add("PlayerDisconnected","ShaftUploadCleanup",function(p) closeReader(p) cancel(p) end)
@@ -193,7 +196,7 @@ if SERVER then
             if not IsValid(p) or r.expires<CurTime() then closeReader(p) end
         end
         for p,j in pairs(jobs) do
-            if not IsValid(p) or j.untilTime<CurTime() then cancel(p) end
+            if not IsValid(p) then cancel(p) elseif j.untilTime<CurTime() then cancel(p,"Блок файла не получен за 35 секунд") end
         end
     end)
     net.Receive("shaft_upload_meta",function(bits,p)

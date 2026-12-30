@@ -147,14 +147,14 @@ if CLIENT then
 
 				local x,y = v.pos:ToScreen().x, v.pos:ToScreen().y
 
-				local claimtext = "Unclaimed"
+				local claimtext = "Свободно"
 
 				for _,ply in ipairs( team.GetPlayers(TEAM_DEATH) ) do
 					if ply:SteamID() == v.claimedPlayer then
-						claimtext = "Claimed by "..ply:Nick()
+						claimtext =  "Занято · "..ply:Nick()
 					end
 				end
-				draw.SimpleText( claimtext , "deathrun_derma_Tiny", x, y, Color(v.claimed and 255 or 100, (not v.claimed) and 255 or 100,100, alpha), TEXT_ALIGN_CENTER )
+				draw.SimpleTextOutlined(claimtext, "S_Regular_20", x, y, v.claimed and Color(242,108,79,alpha) or Color(255,255,255,alpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, Color(0,0,0,alpha))
 			end
 		end
 	end)

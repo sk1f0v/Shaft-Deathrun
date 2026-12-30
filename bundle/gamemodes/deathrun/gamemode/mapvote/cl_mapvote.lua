@@ -69,25 +69,38 @@ end
 function MV:RefreshVotingPanel()
     local f=self.VotingPanelDerma
     if not IsValid(f) then return end
-    if not self.Active then f:Remove() return end
-    f:Clear()
+    if not self.Active then f:Remove() self.VotingPanelDerma=nil return end
     local maps=table.GetKeys(self.VotingMapList)
     table.RemoveByValue(maps,game.GetMap())
     table.sort(maps)
+    local signature=table.concat(maps,"|").."#"..tostring(self.VotingMapList[game.GetMap()]~=nil)
+    local reuse=f.signature==signature
+    if not reuse then
+        f:Clear()
+        f.rows={}
+        f.signature=signature
+    end
     self.VotingMapsNoVotes={}
     local high=0
     for _,count in pairs(self.VotingMapList) do high=math.max(high,count) end
     local function add(i,map,label)
         self.VotingMapsNoVotes[i]=map
-        local b=row(f,i..".   "..label,function() RunConsoleCommand("mapvote_vote",map) end)
+        local b=f.rows[i]
+        if not IsValid(b) then
+            b=row(f,i..".   "..label,function() RunConsoleCommand("mapvote_vote",map) end)
+            f.rows[i]=b
+        end
         b.count=self.VotingMapList[map]
         b.leading=high>0 and b.count==high
     end
     for i,map in ipairs(maps) do add(i,map,map) end
     if self.VotingMapList[game.GetMap()] then add(9,game.GetMap(),"Продолжить играть на этой карте") end
-    f:SetSize(376,29+28*table.Count(self.VotingMapList))
+    f:SetSize(math.min(376,ScrW()-8),29+28*table.Count(self.VotingMapList))
     f:SetPos(4,math.floor((ScrH()-f:GetTall())/2))
 end
+hook.Add("OnScreenSizeChanged","ShaftVoteLayout",function()
+    if MV.Active and IsValid(MV.VotingPanelDerma) then MV:RefreshVotingPanel() end
+end)
 net.Receive("MapvoteUpdateMapList",function()
     MV.VotingMapList=net.ReadTable()
     MV:RefreshVotingPanel()

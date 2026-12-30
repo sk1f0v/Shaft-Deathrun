@@ -542,6 +542,7 @@ if CLIENT then
 	-- we need two of these because the above doesnt run when in thirdperson, and below doesnt run in firstperson
 
 	function SWEP:DrawWorldModel() -- incase we are in tp
+		if ShaftFirstPersonTarget and ShaftFirstPersonTarget(self:GetOwner()) then return end
 		self:DrawModel()
 		local dt = RealTime() - self.LastCalcView
 		--print(dt, engine.TickInterval())

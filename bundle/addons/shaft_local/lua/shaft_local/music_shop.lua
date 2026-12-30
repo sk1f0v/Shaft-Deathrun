@@ -11,6 +11,10 @@ local function finish(msg,err)
         if upload.temporary then file.Delete("shaft_drop/audio.dat") end
     end
     if upload and IsValid(upload.html) then upload.html:QueueJavascript("resetDrop()") end
+    if upload and err and msg then
+        msg=upload.filename.." · "..msg
+        print("[ShaftMusic] "..msg.." ("..upload.pos.."/"..upload.size..")")
+    end
     upload=nil
     timer.Remove("ShaftUploadWait")
     if msg then notify(msg,err) end
@@ -163,7 +167,7 @@ local function begin(name,size,html,handle,temporary,head,tail)
         return notify(upload and "Дождитесь завершения загрузки" or "Допустимый размер файла до 10 МБ",true)
     end
     serial=(serial+1)%4294967296
-    local j={size=size,pos=0,html=html,handle=handle,public=false,serial=serial,temporary=temporary}
+    local j={filename=string.GetFileFromFilename(name):gsub("%c"," "),size=size,pos=0,html=html,handle=handle,public=false,serial=serial,temporary=temporary}
     upload=j
     local win=vgui.Create(".CCFrame")
     win:SetTitle("Загрузка трека · "..name) win:SetSize(430,278) win:Center() win:MakePopup()
@@ -271,12 +275,13 @@ local function dropField(parent)
     local html=vgui.Create("DHTML",field)
     html:Dock(FILL)
     html:AddFunction("shaft","start",function(name,size,head,tail)
-        if upload then html:QueueJavascript("resetDrop()") return end
+        if upload then html:QueueJavascript("resetDrop()") notify("Сначала завершите загрузку текущего трека",true) return end
         begin(name,size,html,nil,false,util.Base64Decode(head),util.Base64Decode(tail))
     end)
     html:AddFunction("shaft","send",function(data)
         if upload and upload.confirmed and upload.html==html then transmit(util.Base64Decode(data)) end
     end)
+    html:AddFunction("shaft","busy",function() notify("Дождитесь завершения загрузки текущего трека",true) end)
     html:AddFunction("shaft","error",function(msg)
         if upload and upload.html==html then abort(msg) else notify(msg,true) end
     end)
@@ -297,7 +302,7 @@ local function dropField(parent)
     document.ondragleave=function(){document.body.className=''};
     document.ondrop=function(e){
       e.preventDefault();document.body.className='';
-      if(track)return;
+      if(track){shaft.busy();return;}
       var files=e.dataTransfer.files,file=files[0];
       if(files.length!==1||!/\.(mp3|wav|ogg)$/i.test(file.name)||file.size>10485760||file.size<12){
         shaft.error('Перетащите один MP3, OGG или WAV до 10 МБ');return;

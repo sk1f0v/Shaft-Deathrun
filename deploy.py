@@ -112,7 +112,7 @@ def deploy(rows,assets=None,offline=False):
     (root/'installed.csv').write_text('name,id\n'+''.join(r['map']+','+r['id']+'\n' for r in rows),'utf8')
     start=root/'start-map.txt'
     if not start.exists() or start.read_text().strip() not in {r['map'] for r in rows}:
-        start.write_text('deathrun_aztecan_v5_evening\n','ascii')
+        start.write_text('deathrun_helix_d8\n','ascii')
     print(f'Installed {len(rows)} maps, Deathrun, Shaft, ULib and ULX.')
 
 if __name__=='__main__':
